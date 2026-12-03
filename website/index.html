@@ -210,24 +210,37 @@
           <h2 class="wrapped__title"><span>而这一年，</span><br/><span>值得被数据<em>温柔复述</em></span></h2>
         </header>
 
-        <!-- 年度总结 = 展示 6 张年度卡片截图（下一个 AI 在此基础上重做呈现方式；截图 1919×868 横版，必须平铺可读、勿裁勿倾斜） -->
-        <div class="viewer" id="viewer">
-          <div class="cinema__hud mono">
-            <span class="hudl"><span class="tick"></span>WRAPPED FILM · 2025</span>
-            <span>FRAME <b id="v-idx">01</b><i>/ 06</i></span>
-          </div>
-          <figure class="viewer__frame">
-            <div class="viewer__slides" id="v-slides">
-              <img src="assets/img/AnnualSummary1.png" alt="年度总结卡片：字数统计" decoding="async" />
-              <img src="assets/img/AnnualSummary2.png" alt="年度总结卡片：赛博作息" decoding="async" />
-              <img src="assets/img/AnnualSummary3.png" alt="年度总结卡片：回复速度" decoding="async" />
-              <img src="assets/img/AnnualSummary6.png" alt="年度总结卡片：月度挚友墙" decoding="async" />
-              <img src="assets/img/AnnualSummary7.png" alt="年度总结卡片：表情宇宙" decoding="async" />
-              <img src="assets/img/AnnualSummary8.png" alt="年度总结卡片：Bento 总览" decoding="async" />
+        <!--
+          年度胶片：横版截图 1919×868 必须平铺可读（object-fit:contain），勿裁勿倾斜。
+          呈现 = 章节旁注 + 宽银幕主帧 + 缩略胶片条，滚动 scrub 换卡。
+        -->
+        <div class="viewer" id="viewer" aria-label="年度总结卡片预览">
+          <div class="cinema" id="cinema">
+            <aside class="cinema__meta" aria-live="polite">
+              <p class="cinema__kicker mono"><span class="tick"></span>WRAPPED FILM</p>
+              <p class="cinema__idx mono">CARD <b id="v-idx">01</b><i id="v-total">/ 07</i></p>
+              <h3 class="cinema__name" id="v-name">年度总览</h3>
+              <p class="cinema__tag mono" id="v-tag">GLOBAL OVERVIEW</p>
+              <p class="cinema__blurb" id="v-blurb">一整年的消息、作息与陪伴，收成一张可读的年报。</p>
+            </aside>
+
+            <div class="cinema__stage">
+              <figure class="viewer__frame">
+                <div class="viewer__slides" id="v-slides">
+                  <img src="assets/img/style1.png" alt="年度总结：年度总览" data-name="年度总览" data-tag="GLOBAL OVERVIEW" data-blurb="一整年的消息、作息与陪伴，收成一张可读的年报。" decoding="async" />
+                  <img src="assets/img/AnnualSummary2.png" alt="年度总结：赛博作息" data-name="赛博作息" data-tag="CYBER SCHEDULE" data-blurb="一周 × 二十四小时热力，把你真正醒着的时刻画出来。" decoding="async" />
+                  <img src="assets/img/AnnualSummary1.png" alt="年度总结：字数统计" data-name="字数统计" data-tag="MESSAGE CHARS" data-blurb="每一次敲击都被记着——键盘替你数完这一年。" decoding="async" />
+                  <img src="assets/img/AnnualSummary3.png" alt="年度总结：回复速度" data-name="回复速度" data-tag="REPLY SPEED" data-blurb="谁让你秒回，谁让你斟酌——中位秒数说真话。" decoding="async" />
+                  <img src="assets/img/AnnualSummary6.png" alt="年度总结：月度挚友墙" data-name="月度挚友" data-tag="MONTHLY COMPANIONS" data-blurb="十二个月，十二张海报；谁主演了你的哪一段。" decoding="async" />
+                  <img src="assets/img/AnnualSummary7.png" alt="年度总结：表情宇宙" data-name="表情宇宙" data-tag="EMOJI UNIVERSE" data-blurb="表情包也有星系——你最爱用的那几颗在闪。" decoding="async" />
+                  <img src="assets/img/AnnualSummary8.png" alt="年度总结：Bento 总结" data-name="Bento 总结" data-tag="BENTO SUMMARY" data-blurb="把最亮的切片装进一格便当，收束这一年。" decoding="async" />
+                </div>
+              </figure>
+
+              <div class="cinema__foot">
+                <div class="viewer__strip" id="v-strip" role="tablist" aria-label="卡片胶片"></div>
+              </div>
             </div>
-          </figure>
-          <div class="cinema__foot">
-            <div class="viewer__ticks" id="v-ticks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
         </div>
 
@@ -238,7 +251,7 @@
           <div class="wstat"><b class="mono" data-count="8431">0</b><span>个表情包一起走过</span></div>
         </div>
 
-        <p class="wrapped__note mono">8 张动态卡片 — 年度总览 · 赛博作息 · 字数统计 · 回复速度 · 表情宇宙 · 月度挚友墙 · 关键词云 · Bento 总结</p>
+        <p class="wrapped__note mono">本页 7 帧预览 · 产品内 8 张卡片 — 年度总览 · 赛博作息 · 字数统计 · 回复速度 · 月度挚友 · 表情宇宙 · 关键词云 · Bento 总结</p>
       </div>
     </section>
 
