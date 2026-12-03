@@ -888,37 +888,78 @@ function buildWrapped() {
   const slides = $$("#v-slides img");
   const N = slides.length;
   const idxEl = $("#v-idx");
-  const ticks = $$("#v-ticks i");
+  const totalEl = $("#v-total");
+  const nameEl = $("#v-name");
+  const tagEl = $("#v-tag");
+  const blurbEl = $("#v-blurb");
+  const strip = $("#v-strip");
+  const frame = $(".viewer__frame");
   const scene = $("#viewer");
   let activeIdx = -1;
 
-  // 放映室：固定取景框内定向擦除转场，当前帧被推走、下一帧从右侧扫入
+  if (totalEl) totalEl.textContent = `/ ${String(N).padStart(2, "0")}`;
+  if (strip) {
+    strip.style.setProperty("--strip-n", String(N));
+    strip.innerHTML = "";
+    slides.forEach((img, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "viewer__thumb";
+      btn.dataset.n = String(i + 1).padStart(2, "0");
+      btn.setAttribute("aria-label", img.dataset.name || `卡片 ${i + 1}`);
+      btn.setAttribute("tabindex", "-1");
+      const thumb = document.createElement("img");
+      thumb.src = img.currentSrc || img.src;
+      thumb.alt = "";
+      thumb.decoding = "async";
+      thumb.loading = "lazy";
+      btn.appendChild(thumb);
+      strip.appendChild(btn);
+    });
+  }
+  const thumbs = strip ? $$(".viewer__thumb", strip) : [];
+
+  // 胶片走格：主帧定向擦除（不旋转、不倾斜）；旁注与缩略条跟帧
   function setFlow(f) {
     const fc = Math.max(0, Math.min(N - 1, f));
-    const c = Math.min(N - 2, Math.floor(fc));
-    const t = Math.max(0, Math.min(1, fc - c));
+    const c = Math.min(Math.max(N - 2, 0), Math.floor(fc));
+    const t = N <= 1 ? 0 : Math.max(0, Math.min(1, fc - c));
     slides.forEach((img, i) => {
-      if (i === c) {
+      if (N === 1 || i === c) {
         img.style.opacity = "1"; img.style.zIndex = "1";
         img.style.clipPath = "inset(0 0 0 0)";
-        img.style.transform = `translateX(${(-t * 6).toFixed(2)}%) scale(1)`;
-        img.style.filter = `brightness(${(1 - t * 0.3).toFixed(3)})`;
+        img.style.transform = `translateX(${(-t * 5).toFixed(2)}%)`;
+        img.style.filter = `brightness(${(1 - t * 0.22).toFixed(3)})`;
       } else if (i === c + 1) {
         img.style.opacity = "1"; img.style.zIndex = "2";
         img.style.clipPath = `inset(0 0 0 ${((1 - t) * 100).toFixed(2)}%)`;
-        img.style.transform = `translateX(${((1 - t) * 3.5).toFixed(2)}%) scale(${(1.045 - t * 0.045).toFixed(4)})`;
+        img.style.transform = `translateX(${((1 - t) * 2.8).toFixed(2)}%)`;
         img.style.filter = "brightness(1)";
       } else {
         img.style.opacity = "0"; img.style.zIndex = "0";
         img.style.clipPath = i < c ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+        img.style.transform = "none";
+        img.style.filter = "none";
       }
     });
     const idx = Math.round(fc);
     if (idx !== activeIdx) {
       activeIdx = idx;
+      const slide = slides[idx];
       idxEl.textContent = String(idx + 1).padStart(2, "0");
-      ticks.forEach((tk, i) => tk.classList.toggle("on", i <= idx));
+      thumbs.forEach((tk, i) => tk.classList.toggle("on", i === idx));
+      if (nameEl) nameEl.textContent = slide?.dataset.name || "";
+      if (tagEl) tagEl.textContent = slide?.dataset.tag || "";
+      if (blurbEl) blurbEl.textContent = slide?.dataset.blurb || "";
+      if (frame) {
+        frame.classList.remove("is-wiping");
+        // reflow so the sweep can retrigger on each card change
+        void frame.offsetWidth;
+        frame.classList.add("is-wiping");
+      }
       gsap.fromTo(idxEl, { yPercent: 14, opacity: 0.4 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "flow", overwrite: true });
+      if (nameEl) gsap.fromTo(nameEl, { y: 10, opacity: 0.35 }, { y: 0, opacity: 1, duration: 0.4, ease: "flow", overwrite: true });
+      if (blurbEl) gsap.fromTo(blurbEl, { y: 8, opacity: 0.25 }, { y: 0, opacity: 1, duration: 0.45, ease: "flow", overwrite: true });
     }
   }
   setFlow(0);
@@ -930,23 +971,23 @@ function buildWrapped() {
   gsap.set(introChars.chars, { opacity: 0, yPercent: 60 });
   gsap.set(".wrapped__stats .wstat", { opacity: 0, y: 44 });
   gsap.set(".wrapped__note", { opacity: 0 });
-  gsap.set(scene, { opacity: 0, y: 40, scale: 0.94 });
+  gsap.set(scene, { opacity: 0, y: 40, scale: 0.96 });
 
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: "#wrapped", pin: true, scrub: 0.7,
-      start: "top top", end: "+=430%",
+      start: "top top", end: "+=480%",
       onEnter: () => { stage.morphTo("year", { duration: 1.7 }); stage.setTint(0x6b4a12, 1.6); stage.setOpacity(0.4, 1); },
       onLeaveBack: () => { stage.morphTo("bubble", { duration: 1.4 }); stage.setTint(0x0b3d24, 1.4); stage.setOpacity(0.9, 1); },
     },
   });
 
-  // 幕次：标题独占 → 标题退场 → 放映室逐帧走片 → 数字收束
+  // 幕次：标题独占 → 标题退场 → 章节胶片走片 → 数字收束
   tl.to(introChars.chars, { opacity: 1, yPercent: 0, stagger: 0.03, duration: 0.9, ease: "flow" }, 0)
     .to({}, { duration: 0.45 })
     .to(".wrapped__intro", { yPercent: -46, opacity: 0, scale: 0.92, duration: 0.8, ease: "silk" }, ">")
     .to(scene, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "cine" }, "<0.25")
-    .to(flowPos, { f: N - 1, duration: 3.8, ease: "none", onUpdate: () => setFlow(flowPos.f) }, ">-0.1")
+    .to(flowPos, { f: Math.max(N - 1, 0), duration: 4.4, ease: "none", onUpdate: () => setFlow(flowPos.f) }, ">-0.1")
     .to(scene, { yPercent: -3.5, duration: 0.5, ease: "silk" }, ">")
     .to(".wrapped__stats .wstat", { opacity: 1, y: 0, stagger: 0.14, duration: 0.6, ease: "flow" }, "<")
     .call(runCounters, [], "<")
